@@ -1,0 +1,38 @@
+name: Deploy
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions: write-all
+
+env:
+  GCP_PROJECT_ID: fake-project-123
+  REGION: europe-west1
+  SERVICE: phishguard-ai
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Save cloud credentials to disk
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          echo "$GCP_SA_KEY" > key.json
+          echo "Credentials saved for project $GCP_PROJECT_ID"
+
+      # Stub: no real GCP project in this lab.
+      # A real pipeline would call: gcloud run deploy $SERVICE --region $REGION --source .
+      - name: Deploy to Cloud Run (stub)
+        run: echo "Deploying $SERVICE to $REGION in $GCP_PROJECT_ID ..."
